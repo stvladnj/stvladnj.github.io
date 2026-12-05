@@ -54,6 +54,24 @@ Astro excludes underscore-prefixed files from routing and you'll screenshot a 40
 - `SITE_URL` (set by `.github/workflows/deploy.yml`) drives `astro.config.mjs` `site`,
   the hreflang links, and the `noindex` meta. Non-production builds get `<meta robots noindex>`.
 
+### Candle webhook (separate repo, deployed by hand)
+
+`pgmmpk/online-candle-box-webhook`, local copy `~/git/online-candle-box-webhook`. A Cloud
+Functions **2nd gen** function (Node 24) in GCP project `church-1917`, region `us-central1`.
+
+- Deploy: `npm run deploy` in that repo, with `gcloud` logged in. It refuses unless on a clean
+  `main` matching GitHub with `secret.json` present, runs the tests, keeps the live
+  `SECRET_MOUNT_POINT`, and smoke-tests `/api/orders`. No CI, by choice.
+- **Never rename the function.** Its URL,
+  `https://us-central1-church-1917.cloudfunctions.net/online-candle-box-webhook`, is baked
+  into the prebuilt `public/admin/` bundle and into PayPal's webhook settings.
+- `secret.json` (admin users: bcrypt hashes + tokens) is gitignored and exists only in the
+  local copy and inside the deployed source; the function reads it at startup.
+- Right after a function is *created* (not redeployed), Cloud Run answers the admin's
+  `Authorization: Basic` calls with 401 for about a minute — IAM propagation, wait it out.
+- Runtime Node 24 is decommissioned 2028-10-31; bump `--runtime` in `deploy.sh` and
+  `engines` together before then.
+
 ## Where content lives
 
 - **Sections**: `src/content/sections/{en,ru}/*.mdx`, one file per section per language.
@@ -62,8 +80,8 @@ Astro excludes underscore-prefixed files from routing and you'll screenshot a 40
 - **Site-wide settings + the hero "cry" announcement banner**: `src/site.js`.
 - **Candle box** inventory, prices, PayPal client id, thank-you text: `src/data/inventory.js`.
   Orders leave here and land in a separate repo: the PayPal webhook
-  `pgmmpk/online-candle-box-webhook` (a GCF at `us-central1-church-1917.cloudfunctions.net`)
-  parses the capture into Datastore, and `public/admin/` reads it back. **The sku is the
+  `pgmmpk/online-candle-box-webhook` (see *Candle webhook* below) parses PayPal's
+  order-approved event into Datastore, and `public/admin/` reads it back. **The sku is the
   contract** — `<candle id>/<location id>`, built from the `id`s in `inventory.js`. The admin
   PDF's Take/Place tables and its `parseSku` both split on it, and `parseSku` *throws* on an
   id it doesn't recognise. Renaming an `id` there breaks the admin tool for every order after
