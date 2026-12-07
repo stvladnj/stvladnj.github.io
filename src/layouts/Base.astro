@@ -12,6 +12,34 @@ const production = siteUrl?.hostname === 'stvladnj.org';
 const heroPreload = await getImage({
   src: heroImg, format: 'webp', widths: [480, 640, 1024, 1600], sizes: '100vw', quality: 72, layout: 'none',
 });
+
+// schema.org data for search engines (Google's business panel, Maps). schema.org has no
+// Orthodox-specific type; Church is the closest.
+const other = lang === 'ru' ? 'en' : 'ru';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Church',
+  name: site.title[lang],
+  alternateName: site.title[other],
+  description: site.description[lang],
+  url: new URL(lang === 'ru' ? '/ru/' : '/', siteUrl).href,
+  image: new URL(heroPreload.src, siteUrl).href,
+  telephone: '+1-732-928-1248',
+  email: 'info@stvladnj.org',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '134 Perrineville Rd',
+    addressLocality: 'Jackson',
+    addressRegion: 'NJ',
+    postalCode: '08527',
+    addressCountry: 'US',
+  },
+  sameAs: [
+    'https://facebook.com/stvladimirsnj',
+    'https://www.instagram.com/stvladimirsnj',
+    'https://t.me/stvladnj',
+  ],
+};
 ---
 <!doctype html>
 <html lang={lang}>
@@ -41,6 +69,7 @@ const heroPreload = await getImage({
       <meta property="og:url" content={new URL(Astro.url.pathname, siteUrl)} />
       <meta property="og:image" content={new URL(heroPreload.src, siteUrl)} />
       <meta name="twitter:card" content="summary_large_image" />
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
       <link
         rel="preload"
         as="image"
