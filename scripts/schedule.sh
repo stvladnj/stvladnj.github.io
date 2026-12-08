@@ -24,7 +24,7 @@ fi
 xdg-open src/files/schedule.pdf >/dev/null 2>&1 &
 printf 'Publish this PDF? [y/N] '
 read ok
-[ "$ok" = y ] || { git checkout src/files/schedule.pdf; echo "Discarded."; exit 1; }
+case $ok in [yY]*) ;; *) git checkout src/files/schedule.pdf; echo "Discarded."; exit 1;; esac
 
 git commit -qm "Service schedule $(date +%Y-%m-%d)" src/files/schedule.pdf
 git push -q
