@@ -9,7 +9,7 @@ git checkout -q staging
 git pull -q --ff-only
 
 cp "$1" src/files/schedule.pdf
-xdg-open src/files/schedule.pdf >/dev/null 2>&1 &
+evince src/files/schedule.pdf >/dev/null 2>&1 &   # not xdg-open: it picked LibreOffice
 printf 'Publish this PDF? [y/N] '
 read ok
 [ "$ok" = y ] || { git checkout src/files/schedule.pdf; echo "Discarded."; exit 1; }
