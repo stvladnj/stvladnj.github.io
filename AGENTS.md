@@ -89,7 +89,7 @@ Functions **2nd gen** function (Node 24) in GCP project `church-1917`, region `u
 - **Schedule PDF**: `src/files/schedule.pdf`. Both `schedule.mdx` files `import … ?url`, so the
   build fingerprints the filename — to publish a new schedule, just replace this file (same
   path) and deploy; the download URL updates itself and no cache can serve the old one.
-  `npm run schedule -- <file.pdf>` (PDF via Google Docs → Print to PDF) does the rest: preview, commit, push to production.
+  `npm run schedule -- <Word file or PDF>` does it all: LibreOffice headless → PDF, preview, commit, push to production.
 - **Clergy**: `people:` list in `clergy.mdx` frontmatter.
 - **PWA**: `public/manifest.webmanifest` + `public/icon-*.png` / `apple-touch-icon.png`. Icons
   are rasterised from `public/favicon.svg` — if the logo changes, regenerate them with a
