@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "schedule": "scripts/schedule.sh"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.8",
