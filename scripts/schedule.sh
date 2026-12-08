@@ -4,6 +4,8 @@
 # Shows it, and on "y" commits to staging and pushes staging + master (goes live).
 set -e
 [ -f "$1" ] || { echo "usage: npm run schedule -- <file.pdf>"; exit 1; }
+t=$(file -b --mime-type "$1")
+[ "$t" = application/pdf ] || { echo "$1 is $t, not a PDF — print it to PDF from Google Docs first"; exit 1; }
 cd "$(dirname "$0")/.."
 git checkout -q staging
 git pull -q --ff-only
