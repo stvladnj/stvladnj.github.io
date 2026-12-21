@@ -20,7 +20,8 @@ function getSeason() {
 // Dec-Feb winter, Mar-May spring, and so on round the year.
 // Picked at BUILD time — the site is static, so the season only turns when the
 // deploy workflow reruns (it has a monthly cron).
-const hero = seasonHero[getSeason()] || stVladDefault;
+// Production keeps the one photo until the seasonal hero is released (staging has it).
+const hero = stVladDefault;
 
 export default {
   title: {
