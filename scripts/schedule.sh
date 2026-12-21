@@ -1,12 +1,14 @@
 #!/bin/sh
 # Publish a new service schedule: npm run schedule -- ~/Downloads/<Fr. Serge's file>.doc
 # Word file → PDF (LibreOffice headless; a PDF is taken as-is), shows it,
-# and on "y" commits to staging and pushes staging + master (goes live).
+# and on "y" commits ONLY the PDF to master and pushes it (goes live). Nothing else from
+# staging is published: staging gets master merged in locally, and is not pushed.
 set -e
 [ -f "$1" ] || { echo "usage: npm run schedule -- <file.doc|.docx|.pdf>"; exit 1; }
 src=$(realpath "$1")
 cd "$(dirname "$0")/.."
-git checkout -q staging
+[ -z "$(git status --porcelain)" ] || { echo "Working tree not clean, commit or stash first."; exit 1; }
+git checkout -q master
 git pull -q --ff-only
 
 if [ "$(file -b --mime-type "$src")" = application/pdf ]; then
@@ -28,6 +30,5 @@ case $ok in [yY]*) ;; *) git checkout src/files/schedule.pdf; echo "Discarded.";
 
 git commit -qm "Service schedule $(date +%Y-%m-%d)" src/files/schedule.pdf
 git push -q
-git checkout -q master && git merge -q --ff-only staging && git push -q
-git checkout -q staging
+git checkout -q staging && git merge -q --no-edit master
 echo "Published — live on stvladnj.org in a few minutes."
