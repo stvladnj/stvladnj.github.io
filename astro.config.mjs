@@ -3,7 +3,7 @@ import mdx from '@astrojs/mdx';
 import svelte from '@astrojs/svelte';
 
 export default defineConfig({
-  // SITE_URL is set by the deploy workflow (staging builds get https://test.stvladnj.org).
+  // SITE_URL is set by the deploy workflow (test builds get https://test.stvladnj.org).
   site: process.env.SITE_URL ?? 'https://stvladnj.org',
   integrations: [mdx(), svelte()],
   build: {

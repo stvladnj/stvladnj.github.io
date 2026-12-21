@@ -20,7 +20,7 @@ have, which may predate the floor.
 npm ci                 # install — npm only; package-lock.json is the one lockfile
 npm run dev            # http://localhost:4321
 npm run build          # -> dist/
-SITE_URL=https://test.stvladnj.org npm run build   # what the staging deploy runs
+SITE_URL=https://test.stvladnj.org npm run build   # what the test deploy runs
 ```
 
 Always `npm run build` before committing — it's the only check (no test suite, no
@@ -47,10 +47,10 @@ Astro excludes underscore-prefixed files from routing and you'll screenshot a 40
 | Branch | Deploys to | How |
 |---|---|---|
 | `master` | https://stvladnj.org (production) | this repo's GitHub Pages, source = GitHub Actions |
-| `staging` | https://test.stvladnj.org | built here, force-pushed to the `stvladnj/website` bucket repo |
+| `test` | https://test.stvladnj.org | built here, force-pushed to the `stvladnj/website` bucket repo |
 
-- `staging` is the working branch. Commit there; push when the user asks.
-- Promote to production: `git checkout master && git merge --ff-only staging && git push`.
+- `test` is the working branch. Commit there; push when the user asks.
+- Promote to production: `git checkout master && git merge --ff-only test && git push`.
 - `SITE_URL` (set by `.github/workflows/deploy.yml`) drives `astro.config.mjs` `site`,
   the hreflang links, and the `noindex` meta. Non-production builds get `<meta robots noindex>`.
 
@@ -138,4 +138,4 @@ Keep en and ru in sync — a change to one language's section almost always need
 ## Commits
 
 - Conventional-ish subject lines describing the user-visible effect (see `git log`).
-- Commit on `staging`; don't push unless asked.
+- Commit on `test`; don't push unless asked.

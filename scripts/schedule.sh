@@ -2,7 +2,7 @@
 # Publish a new service schedule: npm run schedule -- ~/Downloads/<Fr. Serge's file>.doc
 # Word file → PDF (LibreOffice headless; a PDF is taken as-is), shows it,
 # and on "y" commits ONLY the PDF to master and pushes it (goes live). Nothing else from
-# staging is published: staging gets master merged in locally, and is not pushed.
+# test is published: test gets master merged in locally, and is not pushed.
 set -e
 [ -f "$1" ] || { echo "usage: npm run schedule -- <file.doc|.docx|.pdf>"; exit 1; }
 src=$(realpath "$1")
@@ -30,5 +30,5 @@ case $ok in [yY]*) ;; *) git checkout src/files/schedule.pdf; echo "Discarded.";
 
 git commit -qm "Service schedule $(date +%Y-%m-%d)" src/files/schedule.pdf
 git push -q
-git checkout -q staging && git merge -q --no-edit master
+git checkout -q test && git merge -q --no-edit master
 echo "Published — live on stvladnj.org in a few minutes."

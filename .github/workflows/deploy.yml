@@ -1,12 +1,12 @@
 # master  -> production  https://stvladnj.org       (this repo's GitHub Pages, source = GitHub Actions)
-# staging -> test site   https://test.stvladnj.org  (built here, pushed to the stvladnj/website repo,
+# test    -> test site   https://test.stvladnj.org  (built here, pushed to the stvladnj/website repo,
 #                                                    which only exists to serve that domain)
-# Promote staging to production with: git checkout master && git merge --ff-only staging && git push
+# Promote test to production with: git checkout master && git merge --ff-only test && git push
 name: Deploy
 
 on:
   push:
-    branches: [master, staging]
+    branches: [master, test]
   # The hero photo is picked by season at build time — rebuild monthly so it turns.
   schedule:
     - cron: '0 7 1 * *'
@@ -38,8 +38,8 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  staging:
-    if: github.ref == 'refs/heads/staging'
+  test:
+    if: github.ref == 'refs/heads/test'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
