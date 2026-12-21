@@ -2,14 +2,15 @@
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import site from '../site';
-const { lang, htmlClass, notFound = false } = Astro.props;  // notFound: no canonical/alternates/preload, noindex
+import heroImg from '../images/st-vlad.jpg';
+const { lang, notFound = false } = Astro.props;  // notFound: no canonical/alternates/preload, noindex
 const siteUrl = Astro.site;
 const production = siteUrl?.hostname === 'stvladnj.org';
 
 // Preload the hero (the LCP element) so its fetch starts during <head> parsing.
 // Same params as the <Image> in Hero.astro, so the preloaded file is the one it renders.
 const heroPreload = await getImage({
-  src: site.hero, format: 'webp', widths: [480, 640, 1024, 1600], sizes: '100vw', quality: 72, layout: 'none',
+  src: heroImg, format: 'webp', widths: [480, 640, 1024, 1600], sizes: '100vw', quality: 72, layout: 'none',
 });
 
 // schema.org data for search engines (Google's business panel, Maps). schema.org has no
@@ -41,7 +42,7 @@ const structuredData = {
 };
 ---
 <!doctype html>
-<html lang={lang} class={htmlClass}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -83,12 +84,5 @@ const structuredData = {
   </head>
   <body>
     <slot />
-    <script>
-      // A swipe strip left half-read is confusing to come back to: rewind it to the
-      // first card once it is fully off-screen. No-op on desktop, where it does not scroll.
-      for (const strip of document.querySelectorAll('.strip, .colflow')) {
-        new IntersectionObserver(([e]) => { if (!e.isIntersecting) e.target.scrollLeft = 0; }).observe(strip);
-      }
-    </script>
   </body>
 </html>
