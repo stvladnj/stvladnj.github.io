@@ -11,21 +11,9 @@
   --link: #754747;
   --link-hover: #f4d03f; /* on dark backgrounds only — too light for the #f6f6f6 band */
   --nav-h: 50px;
-  --peek: 7%;  /* how much of the next card shows on a mobile swipe strip */
-  --peek-gap: .5rem;  /* and the space between two cards */
-  --thumb: 150px;  /* album cover size; the grid fits as many per row as it can */
-  --strip-h: calc(100svh - 140px);  /* one viewport, less the .band's 70px top+bottom padding.
-                                      svh, not dvh: a height that changes when the URL bar
-                                      retracts resizes the strip mid-gesture and cancels taps. */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html {
-  /* Quiet, not absent: the bar still says how long the page is and where you are,
-     it just stops competing with the dark nav. */
-  scrollbar-width: thin;
-  scrollbar-color: #ccc transparent;
-}
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0;
@@ -76,11 +64,6 @@ button, input, textarea { font: inherit; }
 }
 /* Nav appears once the hero is scrolled past (like the original). Pure CSS; browsers
    without scroll-driven animations just show it always. */
-/* Nine sections plus the brand only just fit at full width; below that they wrapped
-   to a second row, which also breaks every anchor, since --nav-h assumes one row. */
-@media (min-width: 768px) and (max-width: 1199px) {
-  .nav a { padding: 15px 9px; letter-spacing: .5px; }
-}
 @media (prefers-reduced-motion: no-preference) {
   .nav {
     animation-name: nav-reveal; animation-timing-function: linear; animation-fill-mode: both;
@@ -125,139 +108,6 @@ button, input, textarea { font: inherit; }
 .colflow > :first-child { margin-top: 0; }
 .colflow h3 { break-after: avoid-column; }
 .colflow p { break-inside: avoid-column; }
-/* The section's own heading rides inside the flow: spanning all columns on desktop,
-   and on mobile it is simply the first card of the strip. */
-.colflow-head { column-span: all; text-align: center; }
-/* Mobile: swipe one commandment at a time instead of scrolling ten of them. A fixed
-   height makes the multicol flow sideways, so this needs no wrapper elements — the
-   columns ARE the slides, in both languages, for free. padding-right narrows the
-   column by --peek, which is what leaves the next one showing at the edge. */
-@media (max-width: 767px) {
-  .colflow {
-    columns: 100%; column-gap: var(--peek-gap); padding-right: var(--peek);
-    height: var(--strip-h);
-    overflow-x: auto; scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;  /* keep swipes off the browser's back gesture */
-  }
-  /* Each h3 opens a card; the header card comes first, so no first-child exception. */
-  .colflow-head { column-span: none; scroll-snap-align: start; }
-  .colflow h3 { break-before: column; scroll-snap-align: start; }
-}
-/* A swipe strip: on a phone, lay a section's cards out sideways, one per screen,
-   instead of stacking them into a scroll tunnel. Put class="strip" on a wrapper and
-   its children become the cards — heading, photos, whatever the section is made of.
-   Desktop is left alone: each section keeps the layout it already has.
-   The prose variant is .colflow above, which needs no card elements at all. */
-@media (max-width: 767px) {
-  .strip {
-    display: flex; gap: var(--peek-gap); padding-right: var(--peek);
-    height: var(--strip-h);
-    align-items: flex-start;  /* stretched cards break anything positioned against them */
-    overflow-x: auto;  /* no snapping: it fought the finger, and re-snapping mid-touch
-       was what cancelled taps on the icons' +/- buttons */
-    overscroll-behavior-x: contain;  /* keep swipes off the browser's back gesture */
-  }
-  /* Cards are the strip's children — plus, where a wrapper below is flattened, the
-     grandchildren it lets through. */
-  .strip > *, .strip .icon, .strip .note { flex: 0 0 100%; }
-  /* A section whose cards sit inside a component wrapper must flatten that wrapper
-     itself, in its own stylesheet — see CandleBox.svelte. (Astro already gives
-     astro-island display:contents, and that is why its island hydrates on idle, not
-     on visible: the visible observer watches children that have no box.) */
-}
-/* Album index: one square cover per album. Covers crop and stay uniform — ragged
-   sizes are what makes a wall of pictures look busy — and the album page shows the
-   photographs themselves uncropped. */
-.albums {
-  /* flex, not grid: auto-fill grid keeps the empty tracks, so centring the tracks
-     leaves three covers sitting left of centre. Flex centres the items themselves. */
-  display: flex; flex-wrap: wrap; justify-content: center;
-  gap: 4px;
-  margin-bottom: 20px;
-}
-/* .band underlines its links; a cover is a picture, not a sentence. */
-.band a.album-cover { width: var(--thumb); text-decoration: none; }
-.album-cover img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
-.album-cover span { display: block; margin-top: 6px; font-size: 15px; text-align: center; }
-.album-cover small { color: #888; font-size: 13px; }
-/* An album page is the viewer: full-screen photos side by side, swipe for the next.
-   Snapping is proximity, not mandatory — mandatory re-snaps mid-touch and eats taps
-   (see .strip). The strip is always visible, so #photo-3 scrolls straight to it. */
-/* svh, not dvh: a height that changes as the URL bar retracts makes the slide taller
-   than the screen mid-scroll, and the photo gets clipped rather than refitted. */
-/* Fixed, not just 100svh tall: in flow it counted toward the document height and the
-   page grew its own vertical scrollbar next to a screen that never scrolls. The
-   document is then locked outright — an album page has nothing else on it. The class
-   goes on <html>, because that is the element that actually scrolls; overflow on
-   <body> alone leaves the root scrollbar sitting there. */
-.viewer-page, .viewer-page body { height: 100%; overflow: hidden; }
-.viewer { background: #000; position: fixed; inset: 0; overflow: hidden; }
-.viewer-strip {
-  height: 100%;
-  display: flex; overflow-x: auto; overflow-y: hidden;  /* the strip pages sideways only */
-  scroll-snap-type: x proximity; overscroll-behavior-x: contain;
-  scroll-behavior: smooth;  /* fragment links glide; html's smooth scrolling does not reach here */
-  /* The swipe is the interface; a scrollbar across the photo is not. Hiding it also
-     gives back the ~15px of height it was stealing from the slide on desktop. */
-  scrollbar-width: none;
-}
-.viewer-strip::-webkit-scrollbar { display: none; }
-.viewer-slide {
-  /* No height here: as a flex item it stretches to the strip, which is what we want.
-     Percentage heights down the chain kept resolving against something indefinite. */
-  flex: 0 0 100%; scroll-snap-align: center;
-  display: grid; place-items: center; position: relative;
-  margin: 0; padding: 0;
-}
-/* The photo fills the card exactly, because the card already has its aspect ratio. */
-.viewer-slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
-/* The caption is on the back of the photo. Checkbox, not script — same trick as the
-   mobile menu. The (i) sits outside the flipping box so it can flip the card back.
-   No perspective on purpose: the card fills the screen, and a projected 3D rotation
-   swings its corners past the viewport edge, where the scroller clips them. Flat
-   rotation just squashes it, so nothing ever leaves the box. */
-.flip {
-  /* The card IS the photo: its fitted box, computed from the aspect ratio the build
-     knows, in viewport units. No percentage chain to resolve, so nothing can stretch
-     it — and the caption on the back is the same box, so the flip looks like one card.
-     100svh is the whole slide: the back link floats over it rather than taking space. */
-  grid-area: 1 / 1;
-  width: min(100vw, calc(100svh * var(--ar)));
-  height: min(100svh, calc(100vw / var(--ar)));
-  display: grid; grid-template-rows: 100%;
-  transform-style: preserve-3d; transition: transform .6s;
-}
-.flip-toggle { position: absolute; width: 0; height: 0; opacity: 0; }
-.flip-toggle:checked ~ .flip { transform: rotateY(180deg); }
-label.flip-face { cursor: pointer; }
-.flip-face { position: relative; }
-.flip-face { grid-area: 1 / 1; height: 100%; min-height: 0; display: grid; place-items: center; backface-visibility: hidden; }
-.flip-back {
-  transform: rotateY(180deg); overflow-y: auto;
-  /* safe: plain centring pushes the top of a long caption above the scrollable area,
-     where it cannot be reached — the card loses its top margin and its first line. */
-  align-content: safe center;
-  padding: 20px 24px; background: #fff; color: var(--text);
-  text-align: left; font-size: 17px;
-}
-.flip-back h3 { margin: 0 0 .5em; font-size: 26px; font-weight: 700; }
-.flip-back p { margin: 0; white-space: pre-line; }  /* blank lines in the YAML stay paragraphs */
-/* The icon names the destination, not the mechanism: an open book for the story
-   behind the photo, a photo for the way back. Same circle as the back arrow. */
-.flip-btn {
-  position: absolute; top: 10px; right: 10px; z-index: 2; pointer-events: none;
-  width: 34px; height: 34px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: #0007; color: #fff; font-size: 19px;
-}
-.flip-toggle:focus-visible ~ .flip { outline: 2px solid var(--accent); outline-offset: -2px; }
-@media (prefers-reduced-motion: reduce) { .flip { transition: none; } }
-.viewer-back { position: absolute; top: 12px; left: 12px; z-index: 3; margin: 0; padding: 0; }
-/* Just the arrow, big enough to hit and legible over a photo of any colour. */
-.viewer-back a {
-  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  background: #0007; color: #fff; font-size: 20px; line-height: 1; text-decoration: none;
-}
 /* About: image in column 1; the text flows across two balanced columns (2 + 3). */
 .about { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; text-align: left; align-items: start; }
 .about > p:first-child { margin: 0; }

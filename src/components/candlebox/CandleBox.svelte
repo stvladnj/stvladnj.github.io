@@ -67,7 +67,8 @@
 	onMount(() => {
 		mounted = true;
 		// Warm the connections now so only the transfer itself is left once there is a total.
-		// Done here, not in the layout: it costs nothing until the island hydrates.
+		// Done here, not in the layout: the island is client:visible, so this costs nothing
+		// for visitors who never scroll down to the candle box.
 		for (const href of ['https://www.paypal.com', 'https://www.paypalobjects.com']) {
 			const link = document.createElement('link');
 			link.rel = 'preconnect';
@@ -302,18 +303,15 @@
 	margin-bottom: 1rem;
 	text-align: left;
 }
-/* On a phone these rows dissolve: their icons and notes become cards of the .strip
-   in global.css. The flattening has to be declared here, not there — this stylesheet
-   loads after global.css, so an equal-specificity rule there loses to .grid above. */
-@media (max-width: 767px) {
-	.grid { display: contents; }
+.grid > :global(.icon) {
+	flex: 0 1 calc((100% - 2rem) / 3);  /* one of 3 columns, the two 1rem gaps removed */
 }
-/* Desktop only: on a phone the cards are sized by the .strip. */
-@media (min-width: 768px) {
-	.grid > :global(.icon) {
-		flex: 0 1 calc((100% - 2rem) / 3);  /* one of 3 columns, the two 1rem gaps removed */
-	}
-	.notes > :global(.note) { flex-basis: 360px; }
+.notes > :global(.note) {
+	flex-basis: 360px;
+}
+@media (max-width: 767px) {
+	.grid > :global(.icon),
+	.notes > :global(.note) { flex-basis: 100%; }
 }
 .amount {
 	flex-grow: 1;
